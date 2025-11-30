@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartas FACU CASINO™</title>
+
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: #0a0116;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 25px;
+  font-size: 28px;
+  text-shadow: 0 0 10px #b76bff, 0 0 20px #6f00ff;
+}
+
+.contenedor {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 40px;
+}
+
+.carta {
+  width: 120px;
+  height: 170px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.carta-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.8s ease;
+  transform-style: preserve-3d;
+}
+
+.carta.volteada .carta-inner {
+  transform: rotateY(180deg);
+}
+
+.frente, .dorso {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+}
+
+.dorso {
+  background: url("https://iili.io/d2BkHpR.md.png") center/cover; /* LOGO FACU */
+  box-shadow: 0 0 20px #6f00ff, 0 0 40px #9e4bff;
+}
+
+.frente {
+  background: linear-gradient(135deg, #ffd700, #d4a017);
+  color: #3e2e00;
+  border: 4px solid #8d00ff;
+  transform: rotateY(180deg);
+  font-weight: bold;
+  text-shadow: 0 0 5px #fff;
+}
+
+#resultado {
+  margin-top: 30px;
+  font-size: 28px;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 0 0 8px #6f00ff, 0 0 20px #9e4bff;
+}
+</style>
+</head>
+<body>
+
+<h1>🎴 FACU CASINO™ – Elegí una carta…</h1>
+
+<div class="contenedor">
+  <div class="carta" onclick="destapar(this)">
+    <div class="carta-inner">
+      <div class="dorso"></div>
+      <div class="frente premio"></div>
+    </div>
+  </div>
+
+  <div class="carta" onclick="destapar(this)">
+    <div class="carta-inner">
+      <div class="dorso"></div>
+      <div class="frente premio"></div>
+    </div>
+  </div>
+
+  <div class="carta" onclick="destapar(this)">
+    <div class="carta-inner">
+      <div class="dorso"></div>
+      <div class="frente premio"></div>
+    </div>
+  </div>
+</div>
+
+<p id="resultado"></p>
+
+<script>
+const premios = [
+  "$100",
+  "$200",
+  "$500",
+  "$750",
+  "🎁 REGALITO",
+  "2 GIROS",
+  "$1000",
+  "Sigue Participando"
+];
+
+let yaEligio = false;
+
+function destapar(carta) {
+  if (yaEligio) return;
+  yaEligio = true;
+
+  // Elegir premio aleatorio
+  const premio = premios[Math.floor(Math.random() * premios.length)];
+  carta.querySelector(".premio").innerText = premio;
+
+  // Voltear solo la elegida
+  carta.classList.add("volteada");
+
+  // Las otras muestran una X dorada
+  document.querySelectorAll(".carta").forEach(c => {
+    if (c !== carta) {
+      c.classList.add("volteada");
+      c.querySelector(".premio").innerText = "✖️";
+    }
+  });
+
+  // Mostrar texto
+  setTimeout(() => {
+    document.getElementById("resultado").innerHTML =
+      "🎁 Tu premio: <span style='color:#ffd700'>" + premio + "</span>";
+  }, 900);
+}
+</script>
+
+</body>
+</html>
