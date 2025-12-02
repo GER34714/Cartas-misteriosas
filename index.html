@@ -3,26 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cartas Aleatorias</title>
+<title>Cartas Aleatorias - Lucas Lucky Bonus</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
 
 <style>
+/* BASE Y FONDO DE NEÓN */
 body {
   margin: 0; padding: 0;
-  background: #0a0a0a;
-  font-family: Arial, sans-serif;
+  background: #0d0d20; /* Fondo muy oscuro de casino */
+  font-family: 'Montserrat', Arial, sans-serif;
   color: #fff; text-align: center;
+  overflow-x: hidden;
 }
 
-h1 { margin-top: 20px; font-size: 24px; }
+h1 { 
+  margin-top: 40px; 
+  font-size: 2.5em; 
+  font-family: 'Oswald', sans-serif;
+  color: #00e0ff; /* Cian neón */
+  text-shadow: 0 0 8px #00e0ff, 0 0 15px rgba(0, 224, 255, 0.5);
+}
 
+/* CONTENEDOR DE CARTAS */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  width: 90%;
-  margin: 25px auto;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Adaptativo */
+  gap: 20px;
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 0 15px;
 }
 
+/* CARTA BASE */
 .carta {
   width: 100%;
   aspect-ratio: 3/4;
@@ -38,6 +50,7 @@ h1 { margin-top: 20px; font-size: 24px; }
   transform-style: preserve-3d;
 }
 
+/* Animación de volteo */
 .carta.volteada .carta-inner {
   transform: rotateY(180deg);
 }
@@ -45,33 +58,76 @@ h1 { margin-top: 20px; font-size: 24px; }
 .frente, .dorso {
   position: absolute;
   width: 100%; height: 100%;
-  border-radius: 12px;
+  border-radius: 15px;
   display: flex; justify-content: center; align-items: center;
   backface-visibility: hidden;
-  font-size: 20px; font-weight: bold;
+  font-size: 1.5em; 
+  font-weight: 900;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
 }
 
+/* DORSO DE LA CARTA (Antes de voltear) */
 .dorso {
-  background: linear-gradient(135deg, #333, #666);
+  /* Degradado de casino elegante */
+  background: linear-gradient(135deg, #3a006c 0%, #0d0d20 100%); 
+  color: #ff00ff; /* Magenta neón */
+  border: 3px solid #ff00ff;
+  text-shadow: 0 0 5px #ff00ff;
+  transition: box-shadow 0.3s;
 }
 
+.dorso:hover {
+  /* Pulso neón suave al pasar el ratón */
+  box-shadow: 0 0 20px #ff00ff, 0 0 35px rgba(255, 0, 255, 0.7);
+}
+
+/* FRENTE DE LA CARTA (El premio) */
 .frente {
-  background: #00d9ff;
-  color: #000;
+  background: #25d366; /* Verde de la suerte */
+  color: #0d0d20;
   transform: rotateY(180deg);
+  border: 3px solid #25d366;
 }
 
+/* ESTILO ESPECÍFICO PARA LAS CARTAS NO ELEGIDAS */
+.frente.premio {
+  background: #ff00ff; /* Magenta neón si es un premio */
+  color: white;
+  text-shadow: 0 0 5px #0d0d20;
+  box-shadow: 0 0 15px #ff00ff;
+}
+
+/* ESTILO PARA LAS CARTAS PERDEDORAS (X) */
+.carta.volteada:not(.elegida) .frente.premio {
+  background: #333; /* Color oscuro */
+  color: #aaa;
+  font-size: 3em;
+  box-shadow: none;
+}
+
+/* RESULTADO FINAL */
 #resultado {
-  margin-top: 20px;
-  font-size: 26px;
+  margin: 30px auto;
+  padding: 15px;
+  font-size: 1.8em;
   font-weight: bold;
+  background: rgba(0, 224, 255, 0.1);
+  border: 2px solid #00e0ff;
+  border-radius: 10px;
+  max-width: 600px;
+  box-shadow: 0 0 15px #00e0ff;
+}
+
+#resultado span {
+  color: #ff00ff; /* Premio destacado en magenta */
+  text-shadow: 0 0 5px #ff00ff;
 }
 </style>
 </head>
 
 <body>
 
-<h1>🎴 Elegí una carta…</h1>
+<h1>🎴 ¡Elige tu Premio Escondido!</h1>
 
 <div class="grid" id="cartas-container"></div>
 
@@ -80,15 +136,15 @@ h1 { margin-top: 20px; font-size: 24px; }
 <script>
 // ⭐ PREMIOS PERSONALIZADOS
 let premios = [
-  "$100",
-  "$200",
-  "$500",
-  "🎁 BONO EXTRA",
-  "2 GIROS",
-  "$1000"
+  "💎 $500 en Fichas",
+  "💰 $1000 en Efectivo",
+  "🎁 BONO de 200%",
+  "🔥 5 Giros Mega",
+  "⭐ 10 Tiradas Gratis",
+  "🏆 Pase VIP Diario"
 ];
 
-// ⭐ Mezclar premios (Fisher-Yates shuffle REAL)
+// ⭐ Mezclar premios (Fisher-Yates shuffle)
 function mezclar(array) {
   let i = array.length, temp, rand;
   while (--i > 0) {
@@ -109,10 +165,11 @@ let yaEligio = false;
 const contenedor = document.getElementById("cartas-container");
 
 premios.forEach((premio, index) => {
+  // Añadimos la clase 'elegida' para identificar la carta ganadora
   contenedor.innerHTML += `
-    <div class="carta" onclick="destapar(this, '${premio}')">
+    <div class="carta" id="carta-${index}" onclick="destapar(this, '${premio}')">
       <div class="carta-inner">
-        <div class="dorso">?</div>
+        <div class="dorso">LUCKY</div>
         <div class="frente premio">${premio}</div>
       </div>
     </div>
@@ -123,19 +180,25 @@ function destapar(carta, premio) {
   if (yaEligio) return;
   yaEligio = true;
 
+  // 1. Voltear la carta elegida
   carta.classList.add("volteada");
+  carta.classList.add("elegida"); // Marca la carta elegida
 
+  // 2. Voltear las demás (y poner X)
   document.querySelectorAll(".carta").forEach(c => {
     if (c !== carta) {
       c.classList.add("volteada");
-      c.querySelector(".premio").innerText = "X";
+      c.querySelector(".premio").innerHTML = "❌";
     }
   });
 
+  // 3. Mostrar el resultado
   setTimeout(() => {
     document.getElementById("resultado").innerHTML =
-      "🎁 Premio: <span style='color:#00d9ff'>" + premio + "</span>";
+      "🎉 ¡FELICITACIONES! Ganaste: <span>" + premio + "</span>";
   }, 700);
+
+  // 4. Desactivar el click en todas las cartas (ya lo hace `yaEligio=true`)
 }
 </script>
 
